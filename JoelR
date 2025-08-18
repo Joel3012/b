@@ -1,0 +1,447 @@
+use Base_De_datos_tienda_Bicicleta;
+
+use Base_De_datos_tienda_Bicicleta;
+
+select *
+from production.brands
+-- el de arriba si vale 
+
+select email,b.first_name,b.last_name
+from seles.customers as b 
+--Solo la de arriba falta arreglar 
+
+
+-- para ordenar resultados por columna 
+select *
+from sales.customers 
+where state = 'CA' and  first_name='Vonda'
+order by first_name desc
+
+--el de arriba si vale
+
+
+select*
+from sales.staffs
+
+select*
+from sales.stores
+
+
+--Pregunta contar cuantos clientes de california existen
+--contar cuantos clientes de CA existen 
+select city, count(*) as num_clientes
+from sales.customers
+where state = 'CA'
+group by city 
+order by num_clientes
+
+--uso de HAVING es una funcion mas pra usar con el GROUP by y con las 
+--funciones de agregacion 
+
+--Ejercicio prueba
+--Hacer una consulta que me devuelva ciudades de california que
+--tienen mas de 10 clientes
+select city, count(*) as num_clientes
+from sales.customers
+where state = 'CA'
+group by city 
+having count (*) > 10
+
+--offset y fetch
+--permite limitar el numero de filas que deseo mostrar 
+--offset oculta el numero de regitros que yo le indique
+--fecth muestra el numero de registro que yo le indique 
+select product_name, list_price
+from production.products
+order by list_price, product_name
+offset 10 rows
+
+--ahora con el fech
+select product_name, list_price
+from production.products
+order by list_price, product_name
+offset 10 rows
+fetch next 10 rows only 
+
+--ahora con el top 
+select top 10 product_name, list_price
+from production.products
+order by list_price
+
+--with ties con repeticiones
+select top 3 with ties product_name,list_price
+from production.products
+order by list_price desc
+
+-- Pregunta de peuba hacer con el sum hacer el promedio quedo como prueba 
+
+-- DISTINCT devolvera valores difeentes
+--En la peurba se puede dar cuanta que si funciona para un campo o para los dos 
+
+select DISTINCT city, state
+from sales.customers
+order by city 
+
+--Tambien toma en cuanta los null Disting
+select DISTINCT phone
+from sales.customers
+order by phone
+
+--Where
+select product_id, product_name, category_id, model_year, list_price
+from production.products
+where category_id=1
+order by list_price desc
+--Tambien puedes hacer con el inner join en multitabla 
+
+--Tambien quiero categoria 1 y año 2018
+select product_id, product_name, category_id, model_year, list_price
+from production.products
+where category_id=1 and model_year=2018 and list_price>300
+order by list_price desc
+
+--Tambien para imprimir tiene que ser verdadero todo para que imprima 
+select product_id, product_name, category_id, model_year, list_price
+from production.products
+where category_id=1 or model_year=2018 and list_price>300
+order by list_price desc
+
+--Uso de between
+select product_id, product_name, category_id, model_year, list_price
+from production.products
+where list_price BETWEEN 1899.00 and 1999.99
+order by list_price desc
+
+--tambien podemos utilizar el in 
+--Esto busca valores puntuales 
+select product_id, product_name, category_id, model_year, list_price
+from production.products
+where list_price IN (299.99, 369.99, 489.99)
+order by list_price desc
+
+--Quiero buscar los productos donde el nombre tenga la palabra Cruiser
+-- El porcetaje el clave para que busque la palabra exacta por los espacios y las otras palabras 
+-- muestra la palabra que este antes o despues 
+select product_id, product_name, category_id, model_year, list_price
+from production.products
+where product_name LIKE '%Cruiser%'
+
+
+-- selecionar todos los productos de la marca 1 o 2 y que cuesten mas de 1000 dolares 
+select *
+from production.products
+where (brand_id=1 or brand_id=2) and list_price > 1000
+
+--ahora vamos hacer el uso de sub consultas 
+--quiero que me muestren los producto mayor a 1 y que me muestre el stock 
+select *
+from production.stocks
+where store_id =1 and quantity >=30
+
+--este ejercicio es tipo prueba ojo.......................................................................................... es multitabla 
+select product_id,product_name, list_price
+from production.products
+where product_id IN(
+	select product_id
+	from production.stocks
+	where store_id =1 and quantity >=30
+)
+order by product_id
+
+
+-- para la prueba solo quiere ver los comodines es muy importante para el entonces solo va hacer ejercico de esto 
+
+select customer_id, first_name, last_name
+from sales.customers
+where last_name LIKE '%er'
+order by first_name
+
+--todos los apellidos que empiezan con t y temrna con s
+select customer_id, first_name , last_name
+from sales.customers
+where last_name LIKE 't%s'
+order by first_name
+
+--teien como segunda letra la u y el resto no me interesa
+select customer_id, first_name , last_name
+from sales.customers
+where last_name LIKE '_u%'
+order by first_name
+
+--Todos los apellidos que tenga Y y Z
+select customer_id, first_name , last_name
+from sales.customers
+where last_name LIKE '[YZ]%'
+order by last_name
+
+--Todos los apellidos que tenga A Y y Z
+select customer_id, first_name , last_name
+from sales.customers
+where last_name LIKE '[AYZ]%'
+order by last_name
+
+--Todos los apellidos que tenga A B C
+select customer_id, first_name , last_name
+from sales.customers
+where last_name LIKE '[A-C]%'
+order by first_name
+
+-- __________________________________El USO DE ALIAs -______________________________
+--El USO de ALIAS tambien esta interesado  pregunta de prueba porque concatena 
+select first_name + ' '+ last_name AS 'FULL NAME'
+from sales.customers 
+order by 'FULL NAME'
+
+
+-- ________________USO de ALIAS por INNER JOIN ojo este es mas complejo que parece prueba porque utilza el inner join _________________
+--MOstrar todas las ordenes que an generedo los clientes
+select sales.customers.customer_id, sales.customers.first_name, sales.customers.last_name, sales.orders.order_id
+from sales.customers
+inner join sales.orders ON sales.customers.customer_id = sales.orders.customer_id
+
+--ahora lo voy hacer otra modificacion poqeu queremos ver porque el cliente 1 tiene tres ordenes 
+select *
+from sales.orders
+
+--ahora vamos aoptimizar el codigo para que nosea tan largo 
+select C.customer_id,
+ C.first_name, C.last_name, D.order_id
+from sales.customers as C
+inner join sales.orders as D ON C.customer_id = D.customer_id
+
+
+-- ahora este ejercico son del viernes repaso de innner join , righ join,  y lef
+-- este es un solo ejeicicio 
+-- DEL DIA VIERNES 1 DEL PRIMERO DE AGOSTO DE 2025
+create schema hr2;
+go
+create table hr2.candidates(
+	id int primary key identity,
+	fullname varchar(100) not null
+
+)
+-- haasta aqui 
+
+create table hr2.employess(
+	id int primary key identity,
+	fullname varchar(100) not null
+
+)
+
+insert into hr2.candidates(fullname) values ('John Doe'), ('Lili Bush'),
+('Peter Drucker'), ('Jane Doe');
+select * from hr2.candidates
+
+insert into hr2.employess(fullname) values ('John Doe'), ('Jane Doe'),
+('Michael Scott'), ('Jack Sparroe');
+select * from hr2.employess
+
+--ahora un comando para borrar los registros si posiacaso esten duplicados
+delete from hr2.candidates 
+where hr2.candidates.id=8
+
+--ahora vamos hacer el innner join con consulta multitablas el de abajo empata las tablas 
+select hr2.candidates.id, hr2.candidates.fullname, hr2.employess.id,hr2.employess.fullname
+from hr2.candidates, hr2.employess
+where hr2.candidates.fullname=hr2.employess.fullname
+
+-- ahora este si es el inner join con los alias 
+select c.id, c.fullname, b.id,b.fullname
+from hr2.candidates as c
+inner join hr2.employess as b on c.fullname=b.fullname
+
+--ahora vamos hacer el left join muestra solo los valore que tiene la tabla izquiero que coincidan con la tabla de la derecha 
+select c.id, c.fullname, b.id,b.fullname
+from hr2.candidates as c
+left join hr2.employess as b on c.fullname=b.fullname
+
+--ahora vamos con los nulos que aprezcan los que son nulos este es otro instruccion 
+-- primero muestra los vamos de la tabla de la izquierda y trata de empatarlos con la tabla de la izquierda
+select c.id, c.fullname, b.id,b.fullname
+from hr2.candidates as c
+left join hr2.employess as b on c.fullname=b.fullname
+where b.id is null
+
+-- ahora vamos hacer el el righ join 
+--esto primero enlista todos los registros de la tabla de la derecha y trata de empatarlos con los de la izquierda 
+select c.id, c.fullname, b.id,b.fullname
+from hr2.candidates as c
+right join  hr2.employess as b on c.fullname=b.fullname
+where b.id is null
+
+
+--ahora quiero hacer el full join 
+select c.id, c.fullname, b.id,b.fullname
+from hr2.candidates as c
+full join  hr2.employess as b on c.fullname=b.fullname
+
+--ahora vamos hacer hacer con las tablas de bicicletas
+-- mostrar los productos, la categoria, y el precio
+
+select product_name, category_id, list_price
+from production.products
+order by product_name desc;
+
+--ahora vamos a hacer in inner join con la categoria para que puedaa aparecer el nombre y no solo un numero 
+select product_name, category_name, list_price
+from production.products
+inner join production.categories on
+production.products.category_id= production.categories.category_id
+order by product_name desc;
+
+--ahora el mismo voy a utilizar el alias 
+--ahora vamos a hacer in inner join con la categoria para que puedaa aparecer el nombre y no solo un numero 
+select product_name, category_name, list_price
+from production.products as p
+inner join production.categories as c on
+p.category_id= c.category_id
+order by product_name desc;
+
+--ahora quiero hacer otro empate con el bran id para las marcas 
+--mostrar los productos , la catgoria , la marca y el precio 
+select product_name, category_name,brand_name, list_price
+from production.products as p
+inner join production.categories as c on p.category_id= c.category_id
+inner join production.brands as b on p.brand_id = b.brand_id
+order by product_name desc;
+
+--ahora esto es para PRUEBA CON LEFT JOIN 
+--indicar los productos que se han vendido y que no se han vendido 
+select product_name, order_id
+from production.products as p
+left join sales.order_items as o on p.product_id = o.product_id
+order by 2 ;
+
+--ahora voy a mostrar los productos que no se an vendido 
+select product_name, order_id
+from production.products as p
+left join sales.order_items as o on p.product_id = o.product_id
+where o.order_id is null
+order by 2 ;
+
+--indicar el id del prodcuto, el nombre del prodcuto de la orden de venta numero 100
+--el inge primero esta haciedo una prueba de ver que tiene 
+select *
+from production.products as p
+
+--el inge primero esta haciedo una prueba de ver que tiene 
+select*
+from sales.order_items as o
+
+-- ahora si va hacer el ejercicio 
+select p.category_id, product_name, order_id
+from production.products as p
+inner join sales.order_items as o on o.product_id= p.product_id
+where  order_id =100
+
+
+--__Esto del dia miercoles 6 de agosto _______________
+--Estas preguntas las saco del la prueba o examen 
+
+BACKUP DATABASE bss_AVES_FIN
+tO dISK ='c:/RESPALDO'
+WHIT FORMAT , INIT ,NAME'Respasd'
+-- El de arriba falta corregir 
+
+--ahora vamos hacer las consultas finales
+
+select* 
+from sales.order_items
+--Sumar el total vendido de la orden 100
+
+Select order_id, COUNT(o.list_price) as total
+From production.products p
+inner join sales.order_items o On o.product_id = p.product_id
+where order_id=100
+group by order_id
+--este falto por ahora solo puede ver el numero de items de la orden 10
+
+--Suma el costo de las ordenes ahora esta haciedo un campo calculado pero esto no se guarda solo se calcula 
+Select order_id,  (quantity*list_price) net_Value
+From sales.order_items
+
+--Esta es la suma 
+Select order_id, Sum (quantity*list_price) net_Value
+From sales.order_items
+Group BY order_id
+Having SUm (quantity*list_price)>20000
+Order BY net_Value;
+
+--ahora para bajarle el descuento 
+Select order_id, Sum (quantity*list_price*(1 -discount)) net_Value
+From sales.order_items
+Group BY order_id
+Having SUm (quantity*list_price*(1-discount))>20000
+Order BY net_Value;
+
+
+
+--como saber quien es administrador de quien 
+select e.first_name+''+e.last_name employee, m.first_name+''+ m.last_name manager
+from sales.staffs e
+inner join sales.staffs m ON m.staff_id = e.manager_id
+order by manager
+
+--pregunta para 1 punto 
+--mostrar la cetegoria id de los pro
+
+
+--encuentre los nombre de todas las bicicletas de montaña y de carretera que se venden en todas la tiendas 
+Select category_id, category_name
+from production.categories
+where category_name = 'Mountain Bikes' OR category_name = 'Road Bikes'
+
+Select product_id, product_name, category_id
+From production.products
+where category_id IN (6, 7)
+		Select category_id, category_name
+		from production.categories
+		where category_name = 'Mountain Bikes' OR category_name = 'Road Bikes'
+Order by category_id
+
+
+-- Estas este es del dia viernes 8 /8 /2025
+--Encontrar los pedidos de venta de los clinetes que se ubican en Nwe YORK
+Select *
+From sales.customers
+
+--Pero es con el inner join  con sub consulta Quiero q tambien aparezca el nombre 
+select order_id, order_date, sales.customers.customer_id, city
+from sales.orders 
+inner join sales.customers on sales.orders.customer_id =sales.customers.customer_id
+where sales.customers.customer_id in (
+	Select customer_id
+	from sales.customers 
+	Where city ='New York ')
+
+order by order_date Desc
+
+--vamos a usar 2 subconsultas, primero saber cual es id de la marca Strider o Treek
+Select brand_id, brand_name
+From production.brands
+where brand_name = 'Strider' OR brand_name ='trek'
+
+--ahora consultemos los precio de los prodcutos que tiene esa marca, seran 138 productos
+Select product_name, brand_id, list_price
+from production.products
+where brand_id IN (6,9)
+order by brand_id
+
+
+--ahora saquemos el promedio del precio de esos productos de la marca (6 y 9)
+select AVG(list_price) as promedio_precio
+from production.products
+where brand_id IN (6,9)
+
+--ahora listemos los procductos de las marcas 6 y 9 que sena superior al promedio de..
+SELECT product_name, list_price, brand_id
+FROM production.products
+WHERE list_price > (
+        SELECT AVG (list_price)
+        FROM production.products
+        WHERE brand_id IN (
+                SELECT brand_id
+                FROM production.brands
+                WHERE brand_name = 'Strider' OR brand_name = 'Trek')
+		)
+ORDER BY list_price;
